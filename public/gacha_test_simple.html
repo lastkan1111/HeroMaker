@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>스킨 뽑기 테스트 (심플)</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:rgba(20,26,34,.92);
+    --line:rgba(255,255,255,.10);
+    --text:rgba(255,255,255,.92);
+    --muted:rgba(255,255,255,.60);
+    --btn:rgba(255,255,255,.10);
+    --btnP:rgba(80,200,140,.18);
+    --shadow:0 18px 40px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: radial-gradient(900px 700px at 50% 0%, rgba(120,170,255,.08), transparent 55%),
+                radial-gradient(900px 700px at 40% 100%, rgba(80,220,160,.06), transparent 60%),
+                var(--bg);
+    color:var(--text);
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    overflow:hidden;
+  }
+
+  /* Top */
+  .top{
+    position:fixed; left:12px; right:12px; top:10px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    z-index:5;
+  }
+  .stat{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:rgba(0,0,0,.25);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    font-weight:900;
+  }
+  .stat small{color:var(--muted); font-weight:800}
+  .btn{
+    appearance:none; border:none;
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--btn);
+    color:var(--text);
+    font-weight:950;
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn.primary{background:var(--btnP)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn:disabled{opacity:.45; cursor:default}
+
+  /* Stage */
+  .stage{
+    position:fixed; inset:0;
+    padding:64px 14px 126px;
+    display:grid; place-items:center;
+  }
+  .card{
+    width:min(520px,92vw);
+    border-radius:18px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.04);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .cardHd{
+    padding:12px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    background:rgba(0,0,0,.15);
+  }
+  .cardHd .t{font-weight:1000}
+  .cardHd .s{color:var(--muted); font-weight:800; font-size:12px}
+
+  .reveal{
+    padding:16px;
+    display:grid;
+    gap:12px;
+  }
+  .big{
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(0,0,0,.18);
+    height:min(44vh,380px);
+    display:grid; place-items:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .item{
+    width:min(280px,78vw);
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(0,0,0,.22);
+    padding:14px;
+    display:grid;
+    gap:10px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    transform: translateY(10px);
+    opacity:0;
+  }
+  .item.show{opacity:1; transform:translateY(0); transition:opacity .18s ease, transform .18s ease}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    align-self:flex-start;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);
+    font-weight:1000;
+    font-size:12px;
+  }
+  .badge small{color:var(--muted); font-weight:900}
+  .name{font-weight:1000; font-size:18px}
+  .art{
+    height:120px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.06);
+    display:grid; place-items:center;
+    font-size:44px; font-weight:1000;
+  }
+  .desc{color:var(--muted); font-size:12px; line-height:1.5; font-weight:800}
+  .dup{
+    display:none;
+    align-self:flex-start;
+    padding:7px 10px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(0,0,0,.25);
+    font-weight:950;
+    font-size:12px;
+  }
+  .item.isDup .dup{display:inline-flex}
+
+  /* Results */
+  .results{
+    border-top:1px solid var(--line);
+    padding:12px 14px 14px;
+    display:none;
+  }
+  .results.on{display:block}
+  .grid{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:10px;
+  }
+  .tile{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 10px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.04);
+  }
+  .ico{
+    width:40px; height:40px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.10);
+    background:rgba(0,0,0,.20);
+    display:grid; place-items:center;
+    font-size:22px;
+  }
+  .meta{min-width:0}
+  .meta .nm{font-weight:1000; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .meta .rr{color:var(--muted); font-weight:900; font-size:11px; margin-top:2px}
+  .meta .dp{color:rgba(255,235,190,.90); font-weight:900; font-size:11px; margin-top:4px; display:none}
+  .tile.dup .meta .dp{display:block}
+
+  /* Bottom bar */
+  .bar{
+    position:fixed; left:0; right:0; bottom:0;
+    padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    background:var(--panel);
+    border-top:1px solid var(--line);
+    box-shadow: 0 -18px 44px rgba(0,0,0,.55);
+    z-index:6;
+    backdrop-filter: blur(12px);
+  }
+  .barRow{display:flex; gap:10px; align-items:center; justify-content:space-between;}
+  .barRow + .barRow{margin-top:10px}
+  .tog{
+    display:flex; gap:10px; align-items:center;
+    color:var(--muted);
+    font-weight:900;
+    font-size:12px;
+  }
+  .tog label{display:flex; gap:8px; align-items:center}
+  .tog input{accent-color:#7fe6b6}
+  .prob{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:850;
+  }
+
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    padding:10px 14px;
+    border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(0,0,0,.72);
+    color:rgba(255,255,255,.92);
+    font-weight:900;
+    font-size:12px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+    z-index:20;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(-4px)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="stat">
+    <div style="font-size:14px;">🎟️ 티켓 <span id="ticketTxt">0</span></div>
+    <small>1회=1장 · 10회=10장</small>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn" id="addBtn">+50</button>
+    <button class="btn" id="resetBtn">초기화</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="card">
+    <div class="cardHd">
+      <div>
+        <div class="t">스킨 뽑기 (심플 테스트)</div>
+        <div class="s">세로모드 · 스킵/빠른공개 · 중복 저장</div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="big">
+        <div class="item" id="itemCard">
+          <div class="badge" id="rarBadge">COMMON <small id="idxTxt"></small></div>
+          <div class="name" id="nameTxt">-</div>
+          <div class="art" id="artTxt">?</div>
+          <div class="desc" id="descTxt">아래 버튼으로 1회/10회 테스트해보세요.</div>
+          <div class="dup" id="dupTxt">중복 보상 +0</div>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-weight:1000;">결과</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="again1">1회</button>
+            <button class="btn primary" id="again10">10회</button>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="barRow">
+    <button class="btn" id="draw1" style="flex:1">1회 뽑기</button>
+    <button class="btn primary" id="draw10" style="flex:1">10회 뽑기</button>
+  </div>
+  <div class="barRow">
+    <div class="tog">
+      <label><input type="checkbox" id="skipChk">스킵</label>
+      <label><input type="checkbox" id="fastChk">빠른 공개</label>
+    </div>
+    <div class="prob" id="probTxt"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">-</div>
+
+<script>
+(() => {
+  const POOL = [
+    // COMMON
+    {id:"c1", name:"초록 망토", rar:"COMMON", icon:"🟢", desc:"가장 기본이지만, 가장 오래 입게 되는 그 느낌."},
+    {id:"c2", name:"숲의 사냥꾼", rar:"COMMON", icon:"🏹", desc:"가벼운 장비로 민첩하게 움직이는 스타일."},
+    {id:"c3", name:"낡은 철갑", rar:"COMMON", icon:"🛡️", desc:"단단함은 멋. 내구도는 마음으로 버틴다."},
+    // RARE
+    {id:"r1", name:"푸른 번개", rar:"RARE", icon:"⚡", desc:"움직일 때마다 은근히 번쩍이는 라인."},
+    {id:"r2", name:"달빛 기사", rar:"RARE", icon:"🌙", desc:"밤에 더 잘 어울리는 톤과 광택."},
+    // EPIC
+    {id:"e1", name:"유성 갑주", rar:"EPIC", icon:"☄️", desc:"떨어지는 빛을 주워 담은 듯한 반짝임."},
+    // LEGEND
+    {id:"l1", name:"태양의 왕관", rar:"LEGEND", icon:"👑", desc:"눈에 띄는 건 기본. 분위기까지 바뀐다."},
+  ];
+  const PROB = [
+    {rar:"COMMON", p:0.75},
+    {rar:"RARE", p:0.20},
+    {rar:"EPIC", p:0.04},
+    {rar:"LEGEND", p:0.01},
+  ];
+  const LS_KEY = "gacha_simple_state_v1";
+
+  const $ = (id)=>document.getElementById(id);
+  const els = {
+    ticketTxt: $("ticketTxt"),
+    probTxt: $("probTxt"),
+    toast: $("toast"),
+    itemCard: $("itemCard"),
+    rarBadge: $("rarBadge"),
+    idxTxt: $("idxTxt"),
+    nameTxt: $("nameTxt"),
+    artTxt: $("artTxt"),
+    descTxt: $("descTxt"),
+    dupTxt: $("dupTxt"),
+    results: $("results"),
+    grid: $("grid"),
+    draw1: $("draw1"),
+    draw10: $("draw10"),
+    again1: $("again1"),
+    again10: $("again10"),
+    addBtn: $("addBtn"),
+    resetBtn: $("resetBtn"),
+    skipChk: $("skipChk"),
+    fastChk: $("fastChk"),
+  };
+
+  const state = load();
+  els.ticketTxt.textContent = state.tickets;
+  els.skipChk.checked = !!state.skip;
+  els.fastChk.checked = !!state.fast;
+  els.probTxt.textContent = PROB.map(x => `${x.rar} ${(x.p*100).toFixed(0)}%`).join(" · ");
+
+  els.addBtn.onclick = () => { state.tickets += 50; save(); sync(); toast("티켓 +50"); };
+  els.resetBtn.onclick = () => {
+    if(!confirm("티켓/보유 스킨/설정 초기화할까요?")) return;
+    localStorage.removeItem(LS_KEY); location.reload();
+  };
+  els.skipChk.onchange = () => { state.skip = els.skipChk.checked; save(); };
+  els.fastChk.onchange = () => { state.fast = els.fastChk.checked; save(); };
+
+  els.draw1.onclick = () => run(1);
+  els.draw10.onclick = () => run(10);
+  els.again1.onclick = () => run(1);
+  els.again10.onclick = () => run(10);
+
+  sync();
+
+  function sync(){
+    els.ticketTxt.textContent = state.tickets;
+    const busy = !!state.busy;
+    els.draw1.disabled = busy || state.tickets < 1;
+    els.draw10.disabled = busy || state.tickets < 10;
+    els.again1.disabled = busy || state.tickets < 1;
+    els.again10.disabled = busy || state.tickets < 10;
+  }
+
+  function pickRarity(){
+    const r = Math.random();
+    let acc = 0;
+    for(const it of PROB){
+      acc += it.p;
+      if(r <= acc) return it.rar;
+    }
+    return "COMMON";
+  }
+  function pickSkin(rar){
+    const list = POOL.filter(s => s.rar === rar);
+    return list[Math.floor(Math.random()*list.length)];
+  }
+  function drawOne(){
+    const rar = pickRarity();
+    const skin = pickSkin(rar);
+    const ownedBefore = !!state.owned[skin.id];
+    state.owned[skin.id] = (state.owned[skin.id]||0) + 1;
+    const dupBonus = ownedBefore ? (rar==="LEGEND"? 40 : rar==="EPIC"? 15 : rar==="RARE"? 6 : 2) : 0;
+    return {skin, ownedBefore, dupBonus};
+  }
+
+  async function run(n){
+    if(state.busy) return;
+    if(state.tickets < n){ toast("티켓이 부족해요!"); return; }
+
+    state.busy = true;
+    state.tickets -= n;
+    save(); sync();
+
+    els.results.classList.remove("on");
+    els.grid.innerHTML = "";
+
+    const items = Array.from({length:n}, () => drawOne());
+    save();
+
+    if(state.skip){
+      showResults(items);
+      state.busy = false; save(); sync();
+      return;
+    }
+
+    const gap = state.fast ? 180 : 420;
+    for(let i=0;i<items.length;i++){
+      showCard(items[i], i, items.length);
+      await sleep(gap);
+    }
+
+    showResults(items);
+    state.busy = false; save(); sync();
+  }
+
+  function showCard(it, idx, total){
+    els.itemCard.classList.remove("show","isDup");
+    els.dupTxt.textContent = "중복 보상 +" + it.dupBonus;
+
+    els.rarBadge.textContent = it.skin.rar;
+    els.idxTxt.textContent = total > 1 ? ` ${idx+1}/${total}` : "";
+    els.nameTxt.textContent = it.skin.name;
+    els.artTxt.textContent = it.skin.icon;
+    els.descTxt.textContent = it.skin.desc;
+
+    if(it.ownedBefore) els.itemCard.classList.add("isDup");
+
+    requestAnimationFrame(()=>els.itemCard.classList.add("show"));
+  }
+
+  function showResults(items){
+    // show best as final card
+    const rank = {COMMON:0, RARE:1, EPIC:2, LEGEND:3};
+    const best = items.reduce((a,b)=> rank[b.skin.rar] > rank[a.skin.rar] ? b : a, items[0]);
+    showCard(best, 0, 1);
+
+    els.results.classList.add("on");
+    els.grid.innerHTML = "";
+
+    for(const it of items){
+      const d = document.createElement("div");
+      d.className = "tile" + (it.ownedBefore ? " dup" : "");
+      d.innerHTML = `
+        <div class="ico">${it.skin.icon}</div>
+        <div class="meta">
+          <div class="nm">${escapeHtml(it.skin.name)}</div>
+          <div class="rr">${it.skin.rar}${it.ownedBefore ? " · 중복" : ""}</div>
+          <div class="dp">중복 보상 +${it.dupBonus}</div>
+        </div>
+      `;
+      els.grid.appendChild(d);
+    }
+
+    toast(items.length === 1 ? "1회 완료" : "10회 완료");
+  }
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(raw){
+        const s = JSON.parse(raw);
+        return {tickets:+(s.tickets||0), owned:s.owned||{}, skip:!!s.skip, fast:!!s.fast, busy:false};
+      }
+    }catch(_){}
+    return {tickets:20, owned:{}, skip:false, fast:false, busy:false};
+  }
+  function save(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({tickets:state.tickets, owned:state.owned, skip:state.skip, fast:state.fast}));
+    }catch(_){}
+  }
+  function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+
+  let tmr = 0;
+  function toast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("on");
+    clearTimeout(tmr);
+    tmr = setTimeout(()=>els.toast.classList.remove("on"), 1100);
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[m]));
+  }
+})();
+</script>
+</body>
+</html>

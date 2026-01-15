@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>스킨 뽑기 테스트 (모바일 세로)</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --panel:rgba(20,26,34,.92);
+    --line:rgba(255,255,255,.10);
+    --text:rgba(255,255,255,.92);
+    --muted:rgba(255,255,255,.65);
+    --btn:rgba(255,255,255,.10);
+    --btn2:rgba(80,200,140,.18);
+    --shadow:0 18px 40px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 800px at 50% 10%, rgba(120,170,255,.10), transparent 55%),
+               radial-gradient(900px 700px at 30% 90%, rgba(80,220,160,.08), transparent 55%),
+               var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    overflow:hidden;
+  }
+  .topbar{
+    position:fixed; left:12px; right:12px; top:10px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    z-index:10;
+  }
+  .chip{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(0,0,0,.28);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0,0,0,.35);
+    font-weight:800;
+  }
+  .chip small{font-weight:700; color:var(--muted)}
+  .btn{
+    appearance:none; border:none; color:var(--text); background:var(--btn);
+    border:1px solid var(--line);
+    padding:10px 12px; border-radius:12px;
+    font-weight:850; cursor:pointer;
+    transition:transform .08s ease, background .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn.primary{background:var(--btn2)}
+  .btn.ghost{background:rgba(0,0,0,.25)}
+  .btn:disabled{opacity:.45; cursor:default}
+
+  .stage{
+    position:fixed; inset:0;
+    display:grid; place-items:center;
+    padding:72px 14px 120px;
+  }
+  .heroCard{
+    width:min(520px, 92vw);
+    border-radius:26px;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .heroCard .hdr{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 14px 12px;
+    border-bottom:1px solid var(--line);
+    background:rgba(0,0,0,.18);
+  }
+  .heroCard .hdr .title{font-size:15px; font-weight:950; letter-spacing:-.2px;}
+  .heroCard .hdr .sub{color:var(--muted); font-weight:750; font-size:12px;}
+  .heroCard .body{padding:18px 16px 16px; display:grid; gap:14px;}
+  .hint{color:var(--muted); font-size:12px; line-height:1.55;}
+
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0;
+    border-top-left-radius:22px;
+    border-top-right-radius:22px;
+    background:var(--panel);
+    border-top:1px solid var(--line);
+    box-shadow: 0 -18px 50px rgba(0,0,0,.55);
+    padding:10px 12px calc(14px + env(safe-area-inset-bottom));
+    z-index:20;
+    backdrop-filter: blur(12px);
+  }
+  .grab{width:54px; height:5px; border-radius:999px; background:rgba(255,255,255,.22); margin:3px auto 10px;}
+  .sheetRow{display:flex; gap:10px; align-items:center; justify-content:space-between;}
+  .sheetRow + .sheetRow{ margin-top:10px; }
+  .prob{color:var(--muted); font-size:11px; line-height:1.4;}
+  .tog{display:flex; gap:8px; align-items:center;}
+  .pill{
+    display:flex; gap:8px; align-items:center;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(0,0,0,.22);
+    font-weight:850;
+    user-select:none;
+  }
+  .pill input{accent-color:#7fe6b6}
+
+  .revealWrap{
+    width:min(520px, 92vw);
+    height:min(56vh, 520px);
+    border-radius:24px;
+    border:1px solid var(--line);
+    background:rgba(0,0,0,.22);
+    overflow:hidden;
+    position:relative;
+    display:grid; place-items:center;
+  }
+  .stack{
+    position:absolute;
+    width:160px; height:220px;
+    transform: translateY(18px);
+    filter: drop-shadow(0 20px 26px rgba(0,0,0,.55));
+  }
+  .cardBack{
+    position:absolute; inset:0;
+    border-radius:18px;
+    background:linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.18);
+    overflow:hidden;
+  }
+  .cardBack::before{
+    content:"";
+    position:absolute; inset:-40%;
+    background:conic-gradient(from 0deg, rgba(120,170,255,.25), rgba(80,220,160,.20), rgba(255,200,120,.18), rgba(120,170,255,.25));
+    animation: spin 2.2s linear infinite;
+    opacity:.6;
+  }
+  .cardBack::after{
+    content:"";
+    position:absolute; inset:2px;
+    border-radius:16px;
+    background:rgba(10,14,20,.82);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .burst{position:absolute; inset:0; display:none; pointer-events:none;}
+  .burst.on{display:block}
+  .burst::before{
+    content:"";
+    position:absolute; left:50%; top:50%;
+    width:10px; height:10px; border-radius:50%;
+    transform: translate(-50%,-50%);
+    box-shadow:
+      0 -180px 0 0 rgba(255,255,255,.65),
+      120px -120px 0 0 rgba(255,255,255,.55),
+      180px 0 0 0 rgba(255,255,255,.45),
+      120px 120px 0 0 rgba(255,255,255,.38),
+      0 180px 0 0 rgba(255,255,255,.30),
+      -120px 120px 0 0 rgba(255,255,255,.38),
+      -180px 0 0 0 rgba(255,255,255,.45),
+      -120px -120px 0 0 rgba(255,255,255,.55);
+    animation: pop .55s ease-out forwards;
+    opacity:.85;
+    filter: blur(.2px);
+  }
+  @keyframes pop{
+    0%{transform:translate(-50%,-50%) scale(.2); opacity:0}
+    40%{opacity:1}
+    100%{transform:translate(-50%,-50%) scale(1.0); opacity:0}
+  }
+
+  .frontCard{
+    width:260px; height:360px;
+    border-radius:22px;
+    border:1px solid rgba(255,255,255,.18);
+    background:rgba(0,0,0,.22);
+    box-shadow: 0 30px 70px rgba(0,0,0,.6);
+    position:absolute;
+    transform: translateY(30px) rotateX(10deg);
+    opacity:0;
+    overflow:hidden;
+  }
+  .frontCard.show{opacity:1; animation: rise .35s ease-out forwards;}
+  @keyframes rise{
+    from{transform: translateY(70px) scale(.95) rotateX(14deg)}
+    to{transform: translateY(0px) scale(1) rotateX(0deg)}
+  }
+  .rarGlow{position:absolute; inset:-30%; opacity:0; transform: rotate(20deg);}
+  .frontCard.rare .rarGlow{opacity:.55; background:radial-gradient(circle at 50% 50%, rgba(120,170,255,.55), transparent 55%);}
+  .frontCard.epic .rarGlow{opacity:.60; background:radial-gradient(circle at 50% 50%, rgba(170,120,255,.55), transparent 55%);}
+  .frontCard.legend .rarGlow{opacity:.68; background:radial-gradient(circle at 50% 50%, rgba(255,205,120,.60), transparent 55%);}
+
+  .frontCard .inner{
+    position:absolute; inset:10px;
+    border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.14);
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    padding:14px;
+    gap:10px;
+  }
+  .tag{
+    align-self:flex-start;
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:950;
+    font-size:12px;
+    border:1px solid rgba(255,255,255,.20);
+    background:rgba(0,0,0,.25);
+  }
+  .tag.rare{background:rgba(120,170,255,.16)}
+  .tag.epic{background:rgba(170,120,255,.16)}
+  .tag.legend{background:rgba(255,205,120,.16)}
+  .skinName{font-weight:1000; font-size:20px; letter-spacing:-.3px;}
+  .skinDesc{color:var(--muted); font-weight:750; font-size:12px; line-height:1.5; flex:1;}
+  .skinArt{
+    height:140px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.14);
+    background:radial-gradient(90px 70px at 30% 35%, rgba(255,255,255,.18), transparent 60%),
+               radial-gradient(120px 90px at 65% 65%, rgba(255,255,255,.10), transparent 55%),
+               rgba(0,0,0,.20);
+    display:grid; place-items:center;
+    font-size:44px; font-weight:1000;
+    color:rgba(255,255,255,.88);
+    text-shadow:0 12px 26px rgba(0,0,0,.7);
+  }
+  .owned{
+    display:none;
+    align-self:flex-start;
+    font-weight:950;
+    font-size:12px;
+    color:rgba(255,255,255,.90);
+    background:rgba(0,0,0,.30);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;
+    padding:7px 10px;
+  }
+  .frontCard.isDup .owned{display:inline-flex}
+  .owned b{margin-left:6px; color:rgba(255,235,190,.95);}
+
+  .results{
+    width:min(520px, 92vw);
+    border-radius:24px;
+    border:1px solid var(--line);
+    background:rgba(0,0,0,.24);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    display:none;
+  }
+  .results.on{display:block}
+  .results .rHdr{
+    padding:12px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    background:rgba(0,0,0,.18);
+  }
+  .results .rHdr .big{font-weight:1000}
+  .footerBtns{display:flex; gap:10px;}
+  .grid{display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; padding:12px;}
+  .tile{
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;
+    background:rgba(255,255,255,.06);
+    padding:10px 10px;
+    display:flex; gap:10px; align-items:center;
+  }
+  .ico{
+    width:44px; height:44px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,.12);
+    display:grid; place-items:center;
+    font-size:22px;
+    background:rgba(0,0,0,.20);
+  }
+  .meta{min-width:0}
+  .meta .nm{font-weight:1000; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .meta .rr{font-weight:900; font-size:11px; color:var(--muted); margin-top:2px}
+  .meta .dup{font-weight:900; font-size:11px; margin-top:4px; color:rgba(255,235,190,.92); display:none}
+  .tile.dup .meta .dup{display:block}
+
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    background:rgba(0,0,0,.72);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:999px;
+    padding:10px 14px;
+    font-weight:850;
+    font-size:12px;
+    color:rgba(255,255,255,.92);
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:50;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(-4px)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="chip" title="테스트용 재화">
+    <span>🎟️</span>
+    <div>
+      <div style="font-size:13px; font-weight:1000; line-height:1.1">티켓 <span id="ticketTxt">0</span></div>
+      <small>1회=1장 / 10회=10장</small>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px;">
+    <button class="btn ghost" id="resetBtn">초기화</button>
+    <button class="btn" id="openBtn">뽑기 안내</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="heroCard">
+    <div class="hdr">
+      <div>
+        <div class="title">스킨 뽑기 테스트 (모바일 세로)</div>
+        <div class="sub">한 파일로 연출/확률/중복 저장까지 테스트</div>
+      </div>
+      <button class="btn primary" id="addTicketsBtn">티켓 +50</button>
+    </div>
+
+    <div class="body">
+      <div class="revealWrap" id="revealWrap" aria-label="연출 영역">
+        <div class="burst" id="burst"></div>
+
+        <div class="stack" id="stack">
+          <div class="cardBack"></div>
+        </div>
+
+        <div class="frontCard" id="frontCard" aria-label="뽑기 카드">
+          <div class="rarGlow"></div>
+          <div class="inner">
+            <div class="tag" id="rarTag">COMMON</div>
+            <div class="skinName" id="skinName">-</div>
+            <div class="skinArt" id="skinArt">?</div>
+            <div class="skinDesc" id="skinDesc">아래 버튼으로 1회/10회 뽑기 테스트를 해보세요.</div>
+            <div class="owned" id="dupBadge">중복 보상 <b id="dupTxt">+0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results" id="results">
+        <div class="rHdr">
+          <div class="big">결과</div>
+          <div class="footerBtns">
+            <button class="btn" id="again1">1회 더</button>
+            <button class="btn primary" id="again10">10회 더</button>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div class="hint">
+        팁: <b>스킵</b>을 켜면 연출 없이 바로 결과를 보여줍니다. <b>빠른 공개</b>는 연출 간격을 줄입니다.<br/>
+        확률(예시): COMMON 75% / RARE 20% / EPIC 4% / LEGEND 1%
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheetRow">
+    <div class="tog">
+      <label class="pill"><input type="checkbox" id="skipChk"/> 스킵</label>
+      <label class="pill"><input type="checkbox" id="fastChk"/> 빠른 공개</label>
+    </div>
+    <button class="btn ghost" id="closeBtn">닫기</button>
+  </div>
+  <div class="sheetRow">
+    <button class="btn" id="draw1Btn" style="flex:1">1회 뽑기</button>
+    <button class="btn primary" id="draw10Btn" style="flex:1">10회 뽑기</button>
+  </div>
+  <div class="sheetRow">
+    <div class="prob" id="probTxt"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">-</div>
+
+<script>
+(() => {
+  // ===== Data =====
+  const POOL = [
+    {id:"c1", name:"초록 망토",   rar:"COMMON", icon:"🟢", desc:"가장 기본이지만, 가장 오래 입게 되는 그 느낌."},
+    {id:"c2", name:"숲의 사냥꾼", rar:"COMMON", icon:"🏹", desc:"가벼운 장비로 민첩하게 움직이는 스타일."},
+    {id:"c3", name:"낡은 철갑",   rar:"COMMON", icon:"🛡️", desc:"단단함은 멋. 내구도는 마음으로 버틴다."},
+    {id:"c4", name:"여행자의 망토", rar:"COMMON", icon:"🎒", desc:"어디든 떠날 준비가 되어 있는 룩."},
+
+    {id:"r1", name:"푸른 번개",   rar:"RARE", icon:"⚡", desc:"움직일 때마다 은근히 번쩍이는 라인."},
+    {id:"r2", name:"서리 망토",   rar:"RARE", icon:"❄️", desc:"차가운 기운이 남는 듯한 섬세한 색감."},
+    {id:"r3", name:"달빛 기사",   rar:"RARE", icon:"🌙", desc:"밤에 더 잘 어울리는 톤과 광택."},
+
+    {id:"e1", name:"보랏빛 의식", rar:"EPIC", icon:"🟣", desc:"의식의 문양이 은은하게 살아나는 스타일."},
+    {id:"e2", name:"유성 갑주",   rar:"EPIC", icon:"☄️", desc:"떨어지는 빛을 주워 담은 듯한 반짝임."},
+
+    {id:"l1", name:"태양의 왕관", rar:"LEGEND", icon:"👑", desc:"눈에 띄는 건 기본. 분위기까지 바뀐다."},
+  ];
+
+  const PROB = [
+    {rar:"COMMON", p:0.75},
+    {rar:"RARE",   p:0.20},
+    {rar:"EPIC",   p:0.04},
+    {rar:"LEGEND", p:0.01},
+  ];
+
+  const LS_KEY = "gacha_test_state_v1";
+  const el = (id)=>document.getElementById(id);
+
+  const state = loadState();
+
+  const ticketTxt = el("ticketTxt");
+  const probTxt = el("probTxt");
+  const toast = el("toast");
+
+  const frontCard = el("frontCard");
+  const rarTag = el("rarTag");
+  const skinName = el("skinName");
+  const skinDesc = el("skinDesc");
+  const skinArt = el("skinArt");
+  const burst = el("burst");
+  const results = el("results");
+  const grid = el("grid");
+
+  const skipChk = el("skipChk");
+  const fastChk = el("fastChk");
+
+  ticketTxt.textContent = state.tickets;
+  skipChk.checked = !!state.skip;
+  fastChk.checked = !!state.fast;
+
+  probTxt.textContent = PROB.map(x => `${x.rar} ${(x.p*100).toFixed(0)}%`).join("  ·  ");
+
+  el("addTicketsBtn").onclick = () => {
+    state.tickets += 50;
+    saveState();
+    sync();
+    pop("티켓 +50");
+  };
+
+  el("resetBtn").onclick = () => {
+    if(!confirm("보유 스킨/티켓/설정 초기화할까요?")) return;
+    localStorage.removeItem(LS_KEY);
+    location.reload();
+  };
+
+  el("openBtn").onclick = () => pop("아래에서 1회/10회 뽑기를 테스트하세요!");
+
+  el("closeBtn").onclick = () => pop("닫기 버튼은 데모용입니다 🙂 (패널은 하단 고정)");
+
+  skipChk.onchange = () => { state.skip = skipChk.checked; saveState(); };
+  fastChk.onchange = () => { state.fast = fastChk.checked; saveState(); };
+
+  el("draw1Btn").onclick = () => runDraw(1);
+  el("draw10Btn").onclick = () => runDraw(10);
+  el("again1").onclick = () => runDraw(1);
+  el("again10").onclick = () => runDraw(10);
+
+  function sync(){
+    ticketTxt.textContent = state.tickets;
+    el("draw1Btn").disabled = state.busy || state.tickets < 1;
+    el("draw10Btn").disabled = state.busy || state.tickets < 10;
+    el("again1").disabled = state.busy || state.tickets < 1;
+    el("again10").disabled = state.busy || state.tickets < 10;
+  }
+  sync();
+
+  function pickRarity(){
+    const r = Math.random();
+    let acc = 0;
+    for(const it of PROB){
+      acc += it.p;
+      if(r <= acc) return it.rar;
+    }
+    return "COMMON";
+  }
+  function pickSkinByRarity(rar){
+    const list = POOL.filter(s => s.rar === rar);
+    return list[Math.floor(Math.random()*list.length)];
+  }
+  function drawOne(){
+    const rar = pickRarity();
+    const skin = pickSkinByRarity(rar);
+    const ownedBefore = !!state.owned[skin.id];
+    state.owned[skin.id] = (state.owned[skin.id]||0) + 1;
+
+    const dupBonus = ownedBefore ? (rar==="LEGEND"? 40 : rar==="EPIC"? 15 : rar==="RARE"? 6 : 2) : 0;
+    return { skin, ownedBefore, dupBonus };
+  }
+
+  async function runDraw(n){
+    if(state.busy) return;
+    if(state.tickets < n){
+      pop("티켓이 부족해요!");
+      return;
+    }
+    state.busy = true;
+    state.tickets -= n;
+    saveState();
+    sync();
+
+    results.classList.remove("on");
+    grid.innerHTML = "";
+
+    const items = [];
+    for(let i=0;i<n;i++) items.push(drawOne());
+    saveState();
+
+    if(state.skip){
+      showBatchResults(items);
+      state.busy = false; saveState(); sync();
+      return;
+    }
+
+    const gap = state.fast ? 220 : 520;
+
+    for(let i=0;i<items.length;i++){
+      await reveal(items[i], i, items.length);
+      if(items.length > 1) await sleep(gap);
+    }
+
+    showBatchResults(items);
+
+    state.busy = false;
+    saveState();
+    sync();
+  }
+
+  async function reveal(item, idx, total){
+    const {skin, ownedBefore, dupBonus} = item;
+
+    frontCard.classList.remove("rare","epic","legend","isDup");
+    const rarCls = skin.rar.toLowerCase();
+    if(rarCls !== "common") frontCard.classList.add(rarCls);
+    if(ownedBefore) frontCard.classList.add("isDup");
+
+    rarTag.className = "tag " + (rarCls === "common" ? "" : rarCls);
+    rarTag.textContent = skin.rar;
+
+    skinName.textContent = skin.name;
+    skinArt.textContent = skin.icon;
+    skinDesc.textContent = skin.desc + (total>1 ? `  (${idx+1}/${total})` : "");
+
+    const dupTxt = el("dupTxt");
+    if(ownedBefore) dupTxt.textContent = "+" + dupBonus;
+
+    burst.classList.remove("on");
+    if(skin.rar === "EPIC" || skin.rar === "LEGEND") burst.classList.add("on");
+
+    frontCard.classList.remove("show");
+    await sleep(30);
+    frontCard.classList.add("show");
+
+    if(skin.rar === "LEGEND"){
+      frontCard.animate([
+        { transform:"translateY(6px) scale(.98) rotateX(8deg)" },
+        { transform:"translateY(0px) scale(1.02) rotateX(0deg)" },
+        { transform:"translateY(0px) scale(1.00) rotateX(0deg)" },
+      ], {duration: 520, easing:"cubic-bezier(.2,.9,.2,1)"});
+    }
+  }
+
+  function showBatchResults(items){
+    const rank = {"COMMON":0,"RARE":1,"EPIC":2,"LEGEND":3};
+    const best = items.reduce((a,b)=> rank[b.skin.rar] > rank[a.skin.rar] ? b : a, items[0]);
+
+    reveal(best, 0, 1);
+
+    results.classList.add("on");
+    grid.innerHTML = "";
+
+    for(const it of items){
+      const t = document.createElement("div");
+      t.className = "tile" + (it.ownedBefore ? " dup" : "");
+      t.innerHTML = `
+        <div class="ico">${it.skin.icon}</div>
+        <div class="meta">
+          <div class="nm">${escapeHtml(it.skin.name)}</div>
+          <div class="rr">${it.skin.rar}${it.ownedBefore ? " · 중복" : ""}</div>
+          <div class="dup">중복 보상 +${it.dupBonus}</div>
+        </div>
+      `;
+      grid.appendChild(t);
+    }
+
+    pop(items.length === 1 ? "1회 뽑기 완료!" : "10회 뽑기 완료!");
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(raw){
+        const s = JSON.parse(raw);
+        return {
+          tickets: Number(s.tickets||0),
+          owned: s.owned||{},
+          skip: !!s.skip,
+          fast: !!s.fast,
+          busy: false
+        };
+      }
+    }catch(_){}
+    return {tickets: 20, owned:{}, skip:false, fast:false, busy:false};
+  }
+  function saveState(){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        tickets: state.tickets,
+        owned: state.owned,
+        skip: state.skip,
+        fast: state.fast
+      }));
+    }catch(_){}
+  }
+
+  function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+
+  let toastTimer = 0;
+  function pop(msg){
+    toast.textContent = msg;
+    toast.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove("on"), 1300);
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[m]));
+  }
+})();
+</script>
+</body>
+</html>
